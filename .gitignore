@@ -53,6 +53,9 @@ build/
 # ========================
 # Derby database
 # ========================
-happyShopDB/   # Ignore entire Derby DB folder
-*.log          # Optional: ignore Derby log files
-*.lck          # Optional: ignore Derby lock files
+# Ignore entire Derby DB folder
+happyShopDB/
+# Ignore Derby log files
+*.log
+# Ignore Derby lock files
+*.lck
