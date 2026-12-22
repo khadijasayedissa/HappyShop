@@ -38,7 +38,8 @@ public class UseCaseTest {
         Trolley trolley = cusModel.getTrolley();
         trolley.addProduct(p);
 
-        assertTrue(trolley.getProducts().contains(p));
+        // OrganizedTrolley stores a copy, so compare the product ID instead of the object
+        assertEquals("0001", trolley.getProducts().get(0).getProductId());
 
         //mock CustomerView cause checkOut() internally calls updateView() → cusView.update()
         CustomerView mockCusView = mock(CustomerView.class);
