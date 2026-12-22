@@ -5,6 +5,9 @@ import ci553.happyshop.catalogue.exception.ExcessiveOrderQuantityException;
 import ci553.happyshop.catalogue.exception.UnderMinimumPaymentException;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import ci553.happyshop.storageAccess.DatabaseRW;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class CheckoutRulesTest {
 
@@ -57,5 +60,19 @@ class CheckoutRulesTest {
     void quantityOfFiftyOneIsRefused() {
         CustomerModel model = modelWithQuantity(51);
         assertThrows(ExcessiveOrderQuantityException.class, () -> model.validateTrolley());
+    }
+
+
+    @Test
+    void refusedCheckoutTakesNoStockAndKeepsTrolley() {
+        DatabaseRW mockDatabase = mock(DatabaseRW.class);
+        CustomerModel model = new CustomerModel(mockDatabase);
+        model.cusView = mock(CustomerView.class);
+        model.getTrolley().addProduct(new Product("0001", "Test item", "0001.jpg", 4.99, 1, 100));
+
+        model.checkOut();
+
+        verify(mockDatabase, never()).purchaseStocks(any());
+        assertEquals(1, model.getTrolley().getProducts().size());
     }
 }
