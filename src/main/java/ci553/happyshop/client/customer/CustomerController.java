@@ -3,10 +3,11 @@ package ci553.happyshop.client.customer;
 public class CustomerController {
     public CustomerModel cusModel;
 
+    public CustomerView cusView;
     public void doAction(String action) {
         switch (action) {
             case "Search":
-                cusModel.search();
+                cusModel.search(cusView.getSearchId());
                 break;
             case "Add to Trolley":
                 cusModel.addToTrolley();

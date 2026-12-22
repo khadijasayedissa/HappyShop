@@ -48,8 +48,8 @@ public class CustomerModel {
     }
 
     //SELECT productID, description, image, unitPrice,inStock quantity
-    void search(){
-        String productId = cusView.tfId.getText().trim();
+    void search(String productId){
+        productId = productId.trim();
         if(!productId.isEmpty()){
             searchResult = databaseRW.searchProductById(productId); //search database
             if(searchResult != null && searchResult.getStockQuantity()>0){

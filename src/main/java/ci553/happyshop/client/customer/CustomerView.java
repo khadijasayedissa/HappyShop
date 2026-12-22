@@ -34,7 +34,7 @@ public class CustomerView  {
     private VBox vbTrolleyPage;  //vbTrolleyPage and vbReceiptPage will swap with each other when need
     private VBox vbReceiptPage;
 
-    TextField tfId; //for user input on the search page. Made accessible so it can be accessed or modified by CustomerModel
+    private TextField tfId; //for user input on the search page
     TextField tfKeyword; // part of the product description
                          // for user input on the search page.
                          // Optional extension: made accessible so it can be accessed by CustomerModel
@@ -183,6 +183,10 @@ public class CustomerView  {
         cusController.doAction(action);
     }
 
+    // Gives the controller the typed ID without exposing the text field itself
+    String getSearchId() {
+        return tfId.getText();
+    }
 
     public void update(String productImageName, String productTextInfo, String trolley, String receipt) {
         ivProduct.setImage(new Image(productImageName));
