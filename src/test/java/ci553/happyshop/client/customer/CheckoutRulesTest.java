@@ -1,6 +1,7 @@
 package ci553.happyshop.client.customer;
 
 import ci553.happyshop.catalogue.Product;
+import ci553.happyshop.catalogue.exception.ExcessiveOrderQuantityException;
 import ci553.happyshop.catalogue.exception.UnderMinimumPaymentException;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,5 +31,31 @@ class CheckoutRulesTest {
     void totalJustOverFivePoundsIsAccepted() {
         CustomerModel model = modelWithTotal(5.01);
         assertDoesNotThrow(() -> model.validateTrolley());
+    }
+
+
+    // helper: a model whose trolley holds the given quantity of one £10 product
+    private CustomerModel modelWithQuantity(int quantity) {
+        CustomerModel model = new CustomerModel(null);
+        model.getTrolley().addProduct(new Product("0001", "Test item", "0001.jpg", 10.00, quantity, 100));
+        return model;
+    }
+
+    @Test
+    void quantityOfFortyNineIsAccepted() {
+        CustomerModel model = modelWithQuantity(49);
+        assertDoesNotThrow(() -> model.validateTrolley());
+    }
+
+    @Test
+    void quantityOfExactlyFiftyIsAccepted() {
+        CustomerModel model = modelWithQuantity(50);
+        assertDoesNotThrow(() -> model.validateTrolley());
+    }
+
+    @Test
+    void quantityOfFiftyOneIsRefused() {
+        CustomerModel model = modelWithQuantity(51);
+        assertThrows(ExcessiveOrderQuantityException.class, () -> model.validateTrolley());
     }
 }
