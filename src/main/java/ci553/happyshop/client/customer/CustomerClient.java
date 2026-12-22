@@ -39,6 +39,7 @@ public class CustomerClient extends Application {
 
         cusView.cusController = cusController;
         cusController.cusModel = cusModel;
+        cusController.cusView = cusView;
         cusModel.cusView = cusView;
         cusView.start(window);
 
