@@ -26,8 +26,7 @@ public class CustomerModel {
 
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new OrganizedTrolley();// holds the products currently in the customer's trolley
-    private RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier(); // pop-up for removed products
-
+    private final RemoveProductNotifier removeProductNotifier; // pop-up for removed products
     private static final int MIN_PAYMENT_PENCE = 500; // £5.00
     private static final int
     MAX_QUANTITY = 50; // per product
@@ -38,9 +37,14 @@ public class CustomerModel {
     private String trolleyContentsText = "";
     private String receiptContentsText = "";
 
-    // Dependency Injection via constructor
     public CustomerModel(DatabaseRW databaseRW){
+        this(databaseRW, new RemoveProductNotifier());
+    }
+
+    // Lets a test pass in a mock notifier, so no real window opens
+    CustomerModel(DatabaseRW databaseRW, RemoveProductNotifier removeProductNotifier){
         this.databaseRW = databaseRW;
+        this.removeProductNotifier = removeProductNotifier;
     }
 
     //SELECT productID, description, image, unitPrice,inStock quantity
