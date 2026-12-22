@@ -27,6 +27,8 @@ public class CustomerModel {
     private Trolley trolley =  new OrganizedTrolley();// holds the products currently in the customer's trolley
     private RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier(); // pop-up for removed products
 
+    private static final int MIN_PAYMENT_PENCE = 500; // £5.00
+
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
     private String searchResultProductText = "No product has been searched yet";
@@ -147,8 +149,18 @@ public class CustomerModel {
         }
         return new ArrayList<>(grouped.values());
     }
-    // Checks the checkout rules before any stock is taken
+
+    // check the checkout rules before any stock is taken
     void validateTrolley() throws UnderMinimumPaymentException {
+        double total = 0;
+        for (Product p : trolley.getProducts()) {
+            total += p.getUnitPrice() * p.getOrderedQuantity();
+        }
+        // Compare in whole pence, because doubles can't store every price exactly
+        if (Math.round(total * 100) < MIN_PAYMENT_PENCE) {
+            throw new UnderMinimumPaymentException(
+                    String.format("The minimum payment is £5.00. Your total is £%.2f.", total));
+        }
     }
 
     void cancel(){
