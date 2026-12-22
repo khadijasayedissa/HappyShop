@@ -35,7 +35,7 @@ class CustomerModelBehaviourTest {
         DatabaseRW mockDatabase = mock(DatabaseRW.class);
 
         // 2. Inject the mock into the CustomerModel
-        CustomerModel model = new CustomerModel(mockDatabase);
+        CustomerModel model = new CustomerModel(mockDatabase, mock(RemoveProductNotifier.class));
 
         //prepare trolley
         Product p1 = new Product("0001", "toast", "0003.jpg", 15.19, 100);
@@ -62,7 +62,7 @@ class CustomerModelBehaviourTest {
 
         // Create a mock for DatabaseRW
         DatabaseRW mockDatabase = mock(DatabaseRW.class);
-        CustomerModel model = new CustomerModel(mockDatabase);
+        CustomerModel model = new CustomerModel(mockDatabase, mock(RemoveProductNotifier.class));
         // Mock CustomerView
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
@@ -96,7 +96,7 @@ class CustomerModelBehaviourTest {
     void testCheckOutWithFakeLikePurchaseStocks() {
         System.out.println("-------Test_3, FakeLike------------");
         DatabaseRW mockDatabase = mock(DatabaseRW.class);
-        CustomerModel model = new CustomerModel(mockDatabase);
+        CustomerModel model = new CustomerModel(mockDatabase, mock(RemoveProductNotifier.class));
 
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
@@ -132,7 +132,7 @@ class CustomerModelBehaviourTest {
     void testCheckOutWithFakeDatabaseRW() {
         System.out.println("-------Test_1, Fake ------------");
         DatabaseRW fakeDatabaseRW = new FakeDatabaseRW();
-        CustomerModel model = new CustomerModel(fakeDatabaseRW);
+        CustomerModel model = new CustomerModel(fakeDatabaseRW, mock(RemoveProductNotifier.class));
 
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
