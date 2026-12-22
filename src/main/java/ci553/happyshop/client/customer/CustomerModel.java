@@ -8,6 +8,8 @@ import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.ProductListFormatter;
+import ci553.happyshop.catalogue.exception.UnderMinimumPaymentException;
+import ci553.happyshop.catalogue.exception.ExcessiveOrderQuantityException;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +27,10 @@ public class CustomerModel {
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new OrganizedTrolley();// holds the products currently in the customer's trolley
     private RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier(); // pop-up for removed products
+
+    private static final int MIN_PAYMENT_PENCE = 500; // £5.00
+    private static final int
+    MAX_QUANTITY = 50; // per product
 
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
@@ -80,6 +86,20 @@ public class CustomerModel {
 
     public void checkOut()  {
         if(!trolley.getProducts().isEmpty()){
+            // check the checkout rules first so a refused order never touches the stock
+            try {
+                validateTrolley();
+            } catch
+            (UnderMinimumPaymentException | ExcessiveOrderQuantityException e)
+            {
+                searchResult =
+                        null;
+                searchResultProductText =
+                        e.getMessage();
+                System.out.println("Checkout refused" + e.getMessage());
+                updateView();
+                return;
+            }
             ArrayList<Product> groupedProducts= groupProductsById(trolley.getProducts());
             ArrayList<Product> insufficientProducts= databaseRW.purchaseStocks(groupedProducts);
 
@@ -145,6 +165,24 @@ public class CustomerModel {
             }
         }
         return new ArrayList<>(grouped.values());
+    }
+
+    // check the checkout rules before any stock is taken
+    void validateTrolley() throws UnderMinimumPaymentException, ExcessiveOrderQuantityException {
+        double total = 0;
+        for (Product p : trolley.getProducts()) {
+            if (p.getOrderedQuantity() > MAX_QUANTITY) {
+                throw new ExcessiveOrderQuantityException(
+                        String.format("You can order up to %d of each product. You have %d of %s.",
+                                MAX_QUANTITY, p.getOrderedQuantity(), p.getProductDescription()));
+            }
+            total += p.getUnitPrice() * p.getOrderedQuantity();
+        }
+        // Compare in whole pence, because doubles can't store every price exactly
+        if (Math.round(total * 100) < MIN_PAYMENT_PENCE) {
+            throw new UnderMinimumPaymentException(
+                    String.format("The minimum payment is £5.00. Your total is £%.2f.", total));
+        }
     }
 
     void cancel(){
