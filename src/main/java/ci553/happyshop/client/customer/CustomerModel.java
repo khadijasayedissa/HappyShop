@@ -8,6 +8,7 @@ import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.ProductListFormatter;
+import ci553.happyshop.catalogue.exception.UnderMinimumPaymentException;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -145,6 +146,9 @@ public class CustomerModel {
             }
         }
         return new ArrayList<>(grouped.values());
+    }
+    // Checks the checkout rules before any stock is taken
+    void validateTrolley() throws UnderMinimumPaymentException {
     }
 
     void cancel(){
