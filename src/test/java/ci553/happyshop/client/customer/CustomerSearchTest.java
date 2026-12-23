@@ -8,6 +8,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.*;
+import java.util.ArrayList;
+import java.util.List;
 
 class CustomerSearchTest {
     private DatabaseRW mockDatabase;
@@ -38,5 +40,41 @@ class CustomerSearchTest {
 
         verify(mockDatabase, never()).searchProductById(anyString());
         verify(mockView).update(any(), contains("Please type ProductID"), any(), any());
+    }
+
+    @Test
+    void keywordWithSeveralMatchesListsThemAll() {
+        Product usb = new Product("0007", "USB Drive", "0007.jpg", 6.99, 100);
+        Product usb2 = new Product("0008", "USB2 Drive", "0008.jpg", 7.99, 100);
+        when(mockDatabase.searchProducts("usb"))
+                .thenReturn(new ArrayList<>(List.of(usb, usb2)));
+
+        model.search("usb");
+
+        verify(mockView).showSearchResults(List.of(usb, usb2));
+        verify(mockView).update(any(), contains("2 products found"), any(), any());
+    }
+
+    @Test
+    void keywordWithOneMatchShowsTheProductStraightAway() {
+        Product toaster = new Product("0003", "Toaster", "0003.jpg", 19.99, 100);
+        when(mockDatabase.searchProducts("toast"))
+                .thenReturn(new ArrayList<>(List.of(toaster)));
+
+        model.search("toast");
+
+        verify(mockView).update(any(), contains("Toaster"), any(), any());
+    }
+
+    @Test
+    void outOfStockProductsAreLeftOut() {
+        Product inStock = new Product("0007", "USB Drive", "0007.jpg", 6.99, 100);
+        Product soldOut = new Product("0008", "USB2 Drive", "0008.jpg", 7.99, 0);
+        when(mockDatabase.searchProducts("usb"))
+                .thenReturn(new ArrayList<>(List.of(inStock, soldOut)));
+
+        model.search("usb");
+
+        verify(mockView).update(any(), contains("0007"), any(), any());
     }
 }
