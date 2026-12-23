@@ -26,9 +26,9 @@ class CustomerSearchTest {
 
     @Test
     void searchShowsTheProductAndIgnoresSpaces() {
-        when(mockDatabase.searchProductById("0001"))
-                .thenReturn(new Product("0001", "40 inch TV", "0001.jpg", 269.00, 100));
-
+        when(mockDatabase.searchProducts("0001"))
+                .thenReturn(new ArrayList<>(List.of(
+                        new Product("0001", "40 inch TV", "0001.jpg", 269.00, 100))));
         model.search(" 0001 ");
 
         verify(mockView).update(any(), contains("40 inch TV"), any(), any());
@@ -38,8 +38,8 @@ class CustomerSearchTest {
     void emptySearchAsksForAnIdAndSkipsTheDatabase() {
         model.search("   ");
 
-        verify(mockDatabase, never()).searchProductById(anyString());
-        verify(mockView).update(any(), contains("Please type ProductID"), any(), any());
+        verify(mockDatabase, never()).searchProducts(anyString());
+        verify(mockView).update(any(), contains("Please type a product ID or keyword"), any(), any());
     }
 
     @Test
@@ -76,5 +76,15 @@ class CustomerSearchTest {
         model.search("usb");
 
         verify(mockView).update(any(), contains("0007"), any(), any());
+    }
+
+    @Test
+    void clickingAResultShowsThatProduct() {
+        when(mockDatabase.searchProductById("0008"))
+                .thenReturn(new Product("0008", "USB2 Drive", "0008.jpg", 7.99, 100));
+
+        model.selectProduct("0008");
+
+        verify(mockView).update(any(), contains("USB2 Drive"), any(), any());
     }
 }

@@ -47,32 +47,53 @@ public class CustomerModel {
         this.removeProductNotifier = removeProductNotifier;
     }
 
-    //SELECT productID, description, image, unitPrice,inStock quantity
-    void search(String productId){
-        productId = productId.trim();
-        if(!productId.isEmpty()){
-            searchResult = databaseRW.searchProductById(productId); //search database
-            if(searchResult != null && searchResult.getStockQuantity()>0){
-                double unitPrice = searchResult.getUnitPrice();
-                String description = searchResult.getProductDescription();
-                int stock = searchResult.getStockQuantity();
+    // Finds products by ID or by part of the description
+    void search(String query){
+        query = query.trim();
+        searchResult = null;
+        ArrayList<Product> matches = new ArrayList<>();
 
-                String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
-                String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
-                searchResultProductText = baseInfo + quantityInfo;
-                System.out.println(searchResultProductText);
+        if(query.isEmpty()){
+            searchResultProductText = "Please type a product ID or keyword";
+        }
+        else{
+            matches = databaseRW.searchProducts(query); // tries the ID first, then the keyword
+            matches.removeIf(p -> p.getStockQuantity() <= 0); // customers can't buy these
+
+            if(matches.isEmpty()){
+                searchResultProductText = "No available product was found for " + query;
+            }
+            else if(matches.size() == 1){
+                showProduct(matches.get(0));
             }
             else{
-                searchResult =null;
-                searchResultProductText = "No Product was found with ID " + productId;
-                System.out.println("No Product was found with ID " + productId);
+                searchResultProductText = matches.size() + " products found. Click one to see it.";
             }
-        }else{
-            searchResult =null;
-            searchResultProductText = "Please type ProductID";
-            System.out.println("Please type ProductID.");
+        }
+        System.out.println(searchResultProductText);
+        cusView.showSearchResults(matches);
+        updateView();
+    }
+    // Called when the customer clicks a product in the results list
+    void selectProduct(String productId){
+        Product product = databaseRW.searchProductById(productId); // read again, so the stock is up to date
+        if(product != null && product.getStockQuantity() > 0){
+            showProduct(product);
+        }
+        else{
+            searchResult = null;
+            searchResultProductText = "Sorry, this product is no longer available";
         }
         updateView();
+    }
+
+    private void showProduct(Product product){
+        searchResult = product;
+        int stock = product.getStockQuantity();
+        String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f",
+                product.getProductId(), product.getProductDescription(), product.getUnitPrice());
+        String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
+        searchResultProductText = baseInfo + quantityInfo;
     }
 
     void addToTrolley(){

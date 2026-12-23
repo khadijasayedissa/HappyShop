@@ -1,5 +1,6 @@
 package ci553.happyshop.client.customer;
 
+import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.utility.UIStyle;
 import ci553.happyshop.utility.WinPosManager;
 import ci553.happyshop.utility.WindowBounds;
@@ -14,7 +15,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
-import ci553.happyshop.catalogue.Product;
+
 import java.util.List;
 
 /**
@@ -36,10 +37,8 @@ public class CustomerView  {
     private VBox vbTrolleyPage;  //vbTrolleyPage and vbReceiptPage will swap with each other when need
     private VBox vbReceiptPage;
 
-    TextField tfId; //for user input on the search page. Made accessible so it can be accessed or modified by CustomerModel
-    TextField tfKeyword; // part of the product description
-                         // for user input on the search page.
-                         // Optional extension: made accessible so it can be accessed by CustomerModel
+    private TextField tfSearch; //product ID or keyword typed by the user
+    private ListView<Product> lvResults; //products that matched a search
 
     //four UI controls needs updating when program going on
     private ImageView ivProduct; //image area in searchPage
@@ -80,20 +79,12 @@ public class CustomerView  {
         Label laPageTitle = new Label("🔍 Browse & Search Products 🔍");
         laPageTitle.setStyle(UIStyle.labelTitleStyle);
 
-        Label laId = new Label("ID:" + " ".repeat(11));
-        laId.setStyle(UIStyle.labelStyle);
-        tfId = new TextField();
-        tfId.setPromptText("eg. 0001");
-        tfId.setStyle(UIStyle.customerTextFieldStyle);
-
-        HBox hbId = new HBox(10, laId, tfId);
-
-        Label laKeyword = new Label("Keyword:");
-        laKeyword.setStyle(UIStyle.labelStyle);
-        tfKeyword = new TextField();
-        tfKeyword.setPromptText("Part of pro_desc (opt task)");
-        tfKeyword.setStyle(UIStyle.customerTextFieldStyle);
-        HBox hbName = new HBox(10, laKeyword, tfKeyword);
+        Label laSearch = new Label("Search:");
+        laSearch.setStyle(UIStyle.labelStyle);
+        tfSearch = new TextField();
+        tfSearch.setPromptText("eg. 0001 or usb");
+        tfSearch.setStyle(UIStyle.customerTextFieldStyle);
+        HBox hbSearch = new HBox(10, laSearch, tfSearch);
 
         Label laPlaceHolder = new Label(  " ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
         Button btnSearch = new Button("Search");
@@ -103,6 +94,25 @@ public class CustomerView  {
         btnAddToTrolley.setStyle(UIStyle.buttonStyle);
         btnAddToTrolley.setOnAction(this::buttonClicked);
         HBox hbBtns = new HBox(10, laPlaceHolder,btnSearch, btnAddToTrolley);
+
+        lvResults = new ListView<>();
+        lvResults.setPrefHeight(100);
+        lvResults.setMinHeight(100);
+        // How each product is written in the list
+        lvResults.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(Product product, boolean empty) {
+                super.updateItem(product, empty);
+                setText(empty || product == null ? null : String.format("%s  %s  £%.2f",
+                        product.getProductId(), product.getProductDescription(), product.getUnitPrice()));
+            }
+        });
+        lvResults.setOnMouseClicked(event -> {
+            Product selected = lvResults.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                cusController.selectProduct(selected.getProductId());
+            }
+        });
 
         ivProduct = new ImageView("imageHolder.jpg");
         ivProduct.setFitHeight(60);
@@ -117,7 +127,7 @@ public class CustomerView  {
         HBox hbSearchResult = new HBox(5, ivProduct, lbProductText);
         hbSearchResult.setAlignment(Pos.CENTER_LEFT);
 
-        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbBtns, hbSearchResult);
+        VBox vbSearchPage = new VBox(15, laPageTitle, hbSearch, hbBtns, lvResults, hbSearchResult);
         vbSearchPage.setPrefWidth(COLUMN_WIDTH);
         vbSearchPage.setAlignment(Pos.TOP_CENTER);
         vbSearchPage.setStyle("-fx-padding: 15px;");
@@ -185,15 +195,15 @@ public class CustomerView  {
         cusController.doAction(action);
     }
 
-    // Gives the controller the typed ID without exposing the text field itself
-    String getSearchId() {
-        return tfId.getText();
+    // Gives the controller the typed text without exposing the text field itself
+    String getSearchText() {
+        return tfSearch.getText();
     }
 
-    // Shows every product that matched a keyword search
+    // Shows every product that matched a search
     void showSearchResults(List<Product> products) {
+        lvResults.getItems().setAll(products);
     }
-
 
     public void update(String productImageName, String productTextInfo, String trolley, String receipt) {
         ivProduct.setImage(new Image(productImageName));
@@ -216,6 +226,6 @@ public class CustomerView  {
 
     WindowBounds getWindowBounds() {
         return new WindowBounds(viewWindow.getX(), viewWindow.getY(),
-                  viewWindow.getWidth(), viewWindow.getHeight());
+                viewWindow.getWidth(), viewWindow.getHeight());
     }
 }
