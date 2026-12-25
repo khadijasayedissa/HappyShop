@@ -146,13 +146,16 @@ public class CustomerView  {
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
         btnCancel.setStyle(UIStyle.buttonStyle);
+        Button btnUndo = new Button("Undo");
+        btnUndo.setOnAction(this::buttonClicked);
+        btnUndo.setStyle(UIStyle.buttonStyle);
 
         Button btnCheckout = new Button("Check Out");
         btnCheckout.setOnAction(this::buttonClicked);
         btnCheckout.setStyle(UIStyle.buttonStyle);
 
-        HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
-        hbBtns.setStyle("-fx-padding: 15px;");
+        HBox hbBtns = new HBox(5, btnCancel, btnUndo, btnCheckout);
+        hbBtns.setStyle("-fx-padding: 15px 0px;");
         hbBtns.setAlignment(Pos.CENTER);
 
         vbTrolleyPage = new VBox(15, laPageTitle, taTrolley, hbBtns);

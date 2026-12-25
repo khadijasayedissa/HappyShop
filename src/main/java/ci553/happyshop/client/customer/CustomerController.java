@@ -21,6 +21,9 @@ public class CustomerController {
             case "Cancel":
                 cusModel.cancel();
                 break;
+            case "Undo":
+                cusModel.undo();
+                break;
             case "Check Out":
                 cusModel.checkOut();
                 break;
