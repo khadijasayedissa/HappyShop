@@ -4,6 +4,9 @@ import ci553.happyshop.catalogue.Order;
 import ci553.happyshop.catalogue.OrganizedTrolley;
 import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
+import ci553.happyshop.catalogue.AddProductCommand;
+import ci553.happyshop.catalogue.ClearTrolleyCommand;
+import ci553.happyshop.catalogue.TrolleyHistory;
 import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.orderManagement.StockMonitor;
@@ -27,6 +30,7 @@ public class CustomerModel {
 
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new OrganizedTrolley();// holds the products currently in the customer's trolley
+    private final TrolleyHistory trolleyHistory = new TrolleyHistory(); // lets the customer undo changes
     private final RemoveProductNotifier removeProductNotifier; // pop-up for removed products
     private static final int MIN_PAYMENT_PENCE = 500; // £5.00
     private static final int
@@ -99,7 +103,7 @@ public class CustomerModel {
 
     void addToTrolley(){
         if(searchResult != null){
-            trolley.addProduct(searchResult);
+            trolleyHistory.run(new AddProductCommand(trolley, searchResult));
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
         }
         else{
@@ -134,6 +138,7 @@ public class CustomerModel {
                 Order theOrder = orderHub.newOrder(trolley.getProducts());
                 StockMonitor.getStockMonitor().checkAfterOrder(groupedProducts, databaseRW);
                 trolley.clear();
+                trolleyHistory.clear(); // a finished order can't be undone
                 removeProductNotifier.closeNotifierWindow(); // close pop-up if still open
                 trolleyContentsText ="";
                 searchResult = null;
@@ -160,6 +165,7 @@ public class CustomerModel {
                 for (Product shortItem : insufficientProducts) {
                     trolley.getProducts().removeIf(p -> p.getProductId().equals(shortItem.getProductId()));
                 }
+                trolleyHistory.clear(); // the trolley was changed by the shop, not the customer
                 trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
 
                 // 2. Show the pop-up instead of writing the error in the search box
@@ -212,8 +218,22 @@ public class CustomerModel {
         }
     }
 
+    // Undoes the customer's latest trolley change (adding a product or cancelling)
+    void undo(){
+        boolean undone = trolleyHistory.undo();
+        if(!trolley.getProducts().isEmpty()){
+            trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+        }
+        else{
+            trolleyContentsText = undone ? "" : "There is nothing to undo";
+        }
+        updateView();
+    }
+
     void cancel(){
-        trolley.clear();
+        if(!trolley.getProducts().isEmpty()){
+            trolleyHistory.run(new ClearTrolleyCommand(trolley));
+        }
         removeProductNotifier.closeNotifierWindow(); // close pop-up if still open
         trolleyContentsText ="";
         updateView();
