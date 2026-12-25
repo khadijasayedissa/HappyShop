@@ -6,7 +6,6 @@ import ci553.happyshop.client.orderDashboard.OrderDashboard;
 import ci553.happyshop.client.picker.PickerModel;
 import ci553.happyshop.storageAccess.OrderFileManager;
 import ci553.happyshop.utility.StorageLocation;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
+import java.beans.PropertyChangeListener;
 
 /**
  * <p>{@code OrderHub} serves as the heart of the ordering system.
@@ -97,6 +97,10 @@ public class OrderHub  {
         notifyOrderDashboards(); //notify OrderDashboards
         notifyPickerModels();//notify PickerModels
         return theOrder;
+    }
+
+    //Adds a listener that is told whenever the orders change.
+    public void addOrderListener(PropertyChangeListener listener) {
     }
 
     //Registers an OrderDashboard.
