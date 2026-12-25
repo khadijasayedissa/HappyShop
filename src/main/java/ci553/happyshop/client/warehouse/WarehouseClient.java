@@ -47,5 +47,8 @@ public class WarehouseClient extends Application {
         model.alertSimulator = alertSimulator;
         historyWindow.warehouseView = view;
         alertSimulator.warehouseView = view;
+
+        LowStockWindow lowStockWindow = new LowStockWindow(view);
+        lowStockWindow.registerWithStockMonitor();
     }
 }
