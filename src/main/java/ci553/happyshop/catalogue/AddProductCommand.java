@@ -19,5 +19,12 @@ public class AddProductCommand implements TrolleyCommand {
 
     @Override
     public void undo() {
+        for (Product p : trolley.getProducts()) {
+            if (p.getProductId().equals(product.getProductId())) {
+                p.setOrderedQuantity(p.getOrderedQuantity() - product.getOrderedQuantity());
+            }
+        }
+        // Take the product out completely if none are left
+        trolley.getProducts().removeIf(p -> p.getOrderedQuantity() <= 0);
     }
 }

@@ -22,5 +22,6 @@ public class ClearTrolleyCommand implements TrolleyCommand {
 
     @Override
     public void undo() {
+        trolley.getProducts().addAll(removedProducts);
     }
 }
