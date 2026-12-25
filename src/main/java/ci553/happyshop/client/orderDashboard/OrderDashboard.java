@@ -10,7 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
+import javafx.application.Platform;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -56,7 +56,8 @@ public class OrderDashboard {
      */
     public void registerWithOrderHub(){
         OrderHub orderHub = OrderHub.getOrderHub();
-        orderHub.registerOrderDashboard(this);
+        orderHub.addOrderListener(event -> Platform.runLater(
+                () -> setOrderMap((TreeMap<Integer, OrderState>) event.getNewValue())));
     }
 
     /**

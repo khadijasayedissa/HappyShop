@@ -2,11 +2,9 @@ package ci553.happyshop.orderManagement;
 
 import ci553.happyshop.catalogue.Order;
 import ci553.happyshop.catalogue.Product;
-import ci553.happyshop.client.orderDashboard.OrderDashboard;
 import ci553.happyshop.client.picker.PickerModel;
 import ci553.happyshop.storageAccess.OrderFileManager;
 import ci553.happyshop.utility.StorageLocation;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +18,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 
 /**
  * <p>{@code OrderHub} serves as the heart of the ordering system.
@@ -58,14 +58,15 @@ public class OrderHub  {
    // Together, they form the data sent to PickerModels.
 
     /**
-     * Two Lists to hold all registered OrderDashboard and PickerModel observers.
+     * orderChanges tells every listener (such as OrderDashboard) about new order data.
+     * pickerModelList holds the registered PickerModels.
      * These observers are notified whenever the orderMap is updated,
      * but each observer is only notified of the parts of the orderMap that are relevant to them.
      * - OrderDashboards will be notified of the full orderMap, including all orders (ordered, progressing, collected),
      *   but collected orders are shown for a limited time (10 seconds).
      * - PickerModels will be notified only of orders in the "ordered" or "progressing" states, filtering out collected orders.
      */
-    private ArrayList<OrderDashboard> orderDashboardList = new ArrayList<>();
+    private final PropertyChangeSupport orderChanges = new PropertyChangeSupport(this);
     private ArrayList<PickerModel> pickerModelList = new ArrayList<>();
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
@@ -99,15 +100,14 @@ public class OrderHub  {
         return theOrder;
     }
 
-    //Registers an OrderDashboard.
-    public void registerOrderDashboard(OrderDashboard orderDashboard){
-        orderDashboardList.add(orderDashboard);
+    //Adds a listener that is told whenever the orders change.
+    public void addOrderListener(PropertyChangeListener listener) {
+        orderChanges.addPropertyChangeListener(listener);
     }
-     //Notifies all registered observer_OrderDashboards of the latest orderMap.
+
+    //Tells every listener about the latest orders. They get a copy, not the real map.
     public void notifyOrderDashboards(){
-        for(OrderDashboard dashboard : orderDashboardList){
-            dashboard.setOrderMap(orderMap);
-        }
+        orderChanges.firePropertyChange("orderMap", null, new TreeMap<>(orderMap));
     }
 
     //Registers a PickerModel.
