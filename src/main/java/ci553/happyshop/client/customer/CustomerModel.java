@@ -6,6 +6,7 @@ import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
 import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
+import ci553.happyshop.orderManagement.StockMonitor;
 import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.ProductListFormatter;
 import ci553.happyshop.catalogue.exception.UnderMinimumPaymentException;
@@ -131,6 +132,7 @@ public class CustomerModel {
             if(insufficientProducts.isEmpty()){ // If stock is sufficient for all products
                 OrderHub orderHub =OrderHub.getOrderHub();
                 Order theOrder = orderHub.newOrder(trolley.getProducts());
+                StockMonitor.getStockMonitor().checkAfterOrder(groupedProducts, databaseRW);
                 trolley.clear();
                 removeProductNotifier.closeNotifierWindow(); // close pop-up if still open
                 trolleyContentsText ="";
