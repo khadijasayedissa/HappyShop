@@ -26,9 +26,21 @@ public class StockMonitor {
     }
 
     public void addLowStockListener(PropertyChangeListener listener) {
+        stockChanges.addPropertyChangeListener(listener);
     }
 
     // Called after an order has taken its stock from the database
     public void checkAfterOrder(List<Product> orderedProducts, DatabaseRW databaseRW) {
+        for (Product ordered : orderedProducts) {
+            Product current = databaseRW.searchProductById(ordered.getProductId()); // the stock left now
+            if (current == null) {
+                continue; // the warehouse has deleted this product
+            }
+            int stockNow = current.getStockQuantity();
+            int stockBefore = stockNow + ordered.getOrderedQuantity();
+            if (stockBefore >= LOW_STOCK_LEVEL && stockNow < LOW_STOCK_LEVEL) {
+                stockChanges.firePropertyChange("lowStock", null, current);
+            }
+        }
     }
 }
